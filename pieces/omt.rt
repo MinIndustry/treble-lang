@@ -1,0 +1,85 @@
+def saw {
+  voice poly 8
+  tone saw gain 0.2 ratio 0.985
+  tone saw gain 0.4 ratio 0.994
+  tone saw gain 0.7 ratio 0.998
+  tone saw identity
+  tone saw gain 0.7 ratio 1.001
+  tone saw gain 0.4 ratio 1.006
+  tone saw gain 0.2 ratio 1.015
+  env adsr 0.01 0.5 0.4 0.5
+  mix sum
+  gain 0.3
+  clip 0.8
+}
+
+def gritbass {
+  voice mono replace
+  lifecycle gated
+  tone saw gain 0.90 identity
+  tone saw gain 0.70 ratio 1.003
+  tone square gain 0.60 identity
+  tone sine gain 0.50 semitones -12
+  mix sum
+  env adsr 0.009 0.14 0.72 0.09
+  hpf 35
+  fx LowPassFilter cutoff_frequency=1500 resonance=0.9
+  clip 0.36
+  avg 3
+  fx LowPassFilter cutoff_frequency=2400 resonance=1.5
+  comp 0.35 4 0.003 0.1
+  gain 0.34
+  velsens 0.8
+}
+
+scale g major
+bpm 68
+sig 4/4
+
+section part1 8 {
+  group saws {
+    power saw "<
+      [[g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ _ [f#4,a4,c#5,e5] _ _]
+      [[g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ _ [f#4,a4,c#5,e5] _ _]
+      [[g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ _ [f#4,a4,c#5,e5] _ _]
+      [[f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] [e4,f#4,a4,c#5] _ _]
+    >" | hpf 1400..1 | gain 0.2..0.6 | ramp 6
+    bass gritbass "<
+      [g2 _ _ d2 g2 _ _ d2 g2 _ _ d2 e2 a2 _ _]
+      [g2 _ _ d2 g2 _ _ d2 g2 _ _ d2 e2 a2 _ _]
+      [g2 _ _ g2 g2 _ _ g2 g2 _ _ g2 d3 a2 _ _]
+      [f#2 _ f#2 _ f#2 _ f#2 _ f#2 _ f#2 _ f#2 a2 _ _]
+    >" | gain 0.1..0.6 | ramp 2
+  }
+
+  group kit {
+    sn snare "[~ ~ x ~]!4" | gain 0.1..1 | ramp 3 exp
+    ki kick "[X ~ x ~]!4" | gain 0.1..1 | ramp 3 exp
+    hh hihat "[X ~ [~ x:0.5] [x:0.3 x:0.8]]!4" | hpf 1400..1 | gain 0.1..0.7 | ramp 6
+  } | reverb 0.2
+}
+
+section part2 16 {
+  group saws {
+    power saw "<
+      [[g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ _ [f#4,a4,c#5,e5] _ _]
+      [[g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ _ [f#4,a4,c#5,e5] _ _]
+      [[g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ [g4,b4,d5] _ _ _ _ [f#4,a4,c#5,e5] _ _]
+      [[f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] _ [f#4,a4,c#5,e5] [e4,f#4,a4,c#5] _ _]
+    >" | gain 0.6
+    bass gritbass "<
+      [g2 _ _ d2 g2 _ _ d2 g2 _ _ d2 e2 a2 _ _]
+      [g2 _ _ d2 g2 _ _ d2 g2 _ _ d2 e2 a2 _ _]
+      [g2 _ _ g2 g2 _ _ g2 g2 _ _ g2 d3 a2 _ _]
+      [f#2 _ f#2 _ f#2 _ f#2 _ f#2 _ f#2 _ f#2 a2 _ _]
+    >" | gain 0.6
+  }
+
+  group kit {
+    sn snare "[~ ~ x ~]!4"
+    ki kick "[X ~ x ~]!4"
+    hh hihat "[X ~ [~ x:0.5] [x:0.3 x:0.8]]!4" | hpf 1400..1 | ramp 6
+  } | reverb 0.2
+}
+
+arrange part1 part2
